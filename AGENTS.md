@@ -137,6 +137,22 @@ Registered OAuth client:
 | Staging | `https://api.dev.fsmeet.dffb.org/v1` | `https://api.dev.fsmeet.dffb.org/api/#/OAuth` | `decided` |
 | Production | `https://api.fsmeet.dffb.org/v1` | `https://api.fsmeet.dffb.org/api/#/OAuth` | `decided` |
 
+## Admin
+
+Usage statistics for the app owner.
+
+| ID | Requirement | Priority | Status | Note |
+| --- | --- | --- | --- | --- |
+| ADM-01 | The FSMeet user `fsmeet` can see usage statistics of the app | `should` | `decided` | Page `/admin` and `GET /api/admin/usage`. Checked on the server by the FSMeet username (`users.fsmeet_sub`, session `fsmeetSub`), never by the display name. Admins come from the comma-separated env `ADMIN_FSMEET_SUBS`, default `fsmeet`. Other signed-in users get 404 |
+| ADM-02 | Usage statistics show total users and users active in the last 7 days, 30 days, and 12 months | `should` | `decided` | Counts only non-admin users. A user is active in a period when their last activity falls in it |
+| ADM-03 | Usage statistics list the users who use or have used the app | `should` | `decided` | Per non-admin user: FSMeet username, display name, signup (`users.created_at`), last activity. Sorted by last activity, newest first |
+| ADM-04 | Last activity is the latest of the user's last app visit and their newest training entry | `should` | `decided` | Latest of `users.last_seen_at` and the user's newest session `created_at` or `updated_at`, so training logged before `last_seen_at` existed still counts |
+| ADM-05 | The app records when a signed-in user was last seen | `should` | `decided` | `users.last_seen_at`, updated on signed-in diary page loads and on `/api/sessions` and `/api/settings`, at most once every 5 minutes per user. Not recorded for admins. A failed update never breaks the request. No IP addresses or device data |
+| ADM-06 | Admins are administrative accounts and never log training | `should` | `decided` | A signed-in admin who opens any diary page (`/`, `/history`, `/statistics`, `/log`, `/edit/[id]`, `/profile`), finishes sign-in, or opens `/login` is redirected to `/admin` |
+| ADM-07 | `/admin` is its own area without the diary navigation and settings | `should` | `decided` | Own route group and layout. Not signed in goes to `/login`, a signed-in non-admin gets 404 |
+| ADM-08 | `/admin` lets the admin sign out | `should` | `decided` | A visible `Abmelden` button submits the existing `POST /api/auth/logout`, which clears the session and ends on `/login` |
+| ADM-09 | Admins are left out of the usage statistics | `should` | `decided` | Users whose FSMeet username is in `ADMIN_FSMEET_SUBS` do not count in the totals and do not appear in the user list |
+
 ## Categories
 
 These five categories are the default training taxonomy for the dashboard and for session entry.

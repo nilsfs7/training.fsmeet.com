@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { readAccountSettings, writeCategories, writeDurationUnit, writeFeelingInput, writeHomeDays } from "@/lib/account";
 import { readRequestSession } from "@/lib/session";
+import { isAdmin } from "@/lib/admin";
+import { touchLastSeen } from "@/lib/usage";
 import { isDurationUnit, isFeelingInput, isHomeDays, parseUserCategories } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -8,6 +10,7 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   const session = await readRequestSession(request);
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!isAdmin(session)) await touchLastSeen(session.uid);
   try {
     return NextResponse.json(await readAccountSettings(session.uid));
   } catch (error) {
@@ -19,6 +22,7 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   const session = await readRequestSession(request);
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!isAdmin(session)) await touchLastSeen(session.uid);
   const body = (await request.json().catch(() => null)) as {
     feelingInput?: unknown;
     durationUnit?: unknown;
