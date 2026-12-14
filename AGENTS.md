@@ -152,6 +152,7 @@ Usage statistics for the app owner.
 | ADM-07 | `/admin` is its own area without the diary navigation and settings | `should` | `decided` | Own route group and layout. Not signed in goes to `/login`, a signed-in non-admin gets 404 |
 | ADM-08 | `/admin` lets the admin sign out | `should` | `decided` | A visible `Abmelden` button submits the existing `POST /api/auth/logout`, which clears the session and ends on `/login` |
 | ADM-09 | Admins are left out of the usage statistics | `should` | `decided` | Users whose FSMeet username is in `ADMIN_FSMEET_SUBS` do not count in the totals and do not appear in the user list |
+| ADM-10 | Each user on `/admin` links to their public FSMeet profile | `should` | `decided` | The whole user entry is a link to `{FSMeet web}/users/{username}` (route `src/app/users/[username]` in fsmeet-frontend, keyed by the username = `users.fsmeet_sub`), opened in a new tab with `rel="noopener noreferrer"`. The username is URL-encoded. The web base is `FSMEET_WEB_URL` if set, otherwise `https://dev.fsmeet.dffb.org` when `FSMEET_API_URL` is the staging API, otherwise `https://fsmeet.com`. `GET /api/admin/usage` returns `profileUrl` per user |
 
 ## Categories
 

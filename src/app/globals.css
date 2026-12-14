@@ -715,3 +715,42 @@ input {
 .admin-frame { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
 
 .admin-logout { margin-top: 2rem; }
+
+.usage-user-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-decoration: none;
+  border-radius: 12px;
+}
+
+.usage-user-text {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.usage-user-name { display: block; }
+
+.usage-user-display {
+  display: block;
+  margin-top: 0;
+}
+
+.usage-user-link .usage-user-name {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+
+.usage-user-icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

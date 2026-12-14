@@ -61,10 +61,23 @@ export default async function AdminUsagePage() {
               <ul className="usage-users">
                 {stats.users.map((user) => (
                   <li key={user.username} className="card usage-user">
-                    <p className="usage-user-name">{user.username}</p>
-                    {user.displayName && user.displayName !== user.username ? (
-                      <p className="usage-user-display">{user.displayName}</p>
-                    ) : null}
+                    <a
+                      className="usage-user-link"
+                      href={user.profileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${user.username}: öffentliches FSMeet-Profil öffnen`}
+                    >
+                      <span className="usage-user-text">
+                        <span className="usage-user-name">{user.username}</span>
+                        {user.displayName && user.displayName !== user.username ? (
+                          <span className="usage-user-display">{user.displayName}</span>
+                        ) : null}
+                      </span>
+                      <svg className="usage-user-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+                      </svg>
+                    </a>
                     <dl className="usage-user-meta">
                       <div>
                         <dt>Registriert</dt>
