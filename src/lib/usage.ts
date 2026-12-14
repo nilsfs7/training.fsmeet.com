@@ -1,5 +1,6 @@
 import type { RowDataPacket } from "mysql2";
 import { adminSubs } from "@/lib/admin";
+import { fsmeetProfileUrl } from "@/lib/fsmeet-profile";
 import { ensureSchema, getPool } from "@/lib/db";
 
 export const LAST_SEEN_THROTTLE_MINUTES = 5;
@@ -23,6 +24,7 @@ export async function touchLastSeen(userId: string): Promise<void> {
 export type UsageUser = {
   username: string;
   displayName: string;
+  profileUrl: string;
   signedUpAt: string;
   lastActivityAt: string | null;
 };
@@ -124,6 +126,7 @@ export async function readUsageStats(): Promise<UsageStats> {
     users: rows.map((user) => ({
       username: user.fsmeet_sub,
       displayName: user.display_name,
+      profileUrl: fsmeetProfileUrl(user.fsmeet_sub),
       signedUpAt: toIso(user.created_at) ?? "",
       lastActivityAt: toIso(user.last_activity_at),
     })),
