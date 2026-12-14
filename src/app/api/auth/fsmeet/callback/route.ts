@@ -1,3 +1,4 @@
+import { landingPath } from "@/lib/admin";
 import { NextResponse } from "next/server";
 import { exchangeCode, oauthOrigin, readCookie, readProfile, redirectUri } from "@/lib/oauth";
 import { COOKIE, sealSession } from "@/lib/session";
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
     const accessToken = await exchangeCode({ code, redirectUri: redirectUri(origin), verifier });
     const profile = await readProfile(accessToken);
     const uid = await upsertUser({ sub: profile.sub, name: profile.name, email: profile.email });
-    const response = finish(origin, secure, `${origin}/`);
+    const response = finish(origin, secure, `${origin}${landingPath({ fsmeetSub: profile.sub })}`);
     response.cookies.set(COOKIE, await sealSession({ uid, fsmeetSub: profile.sub, name: profile.name }), {
       httpOnly: true,
       sameSite: "lax",

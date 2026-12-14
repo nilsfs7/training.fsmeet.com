@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { isAdmin } from "./admin";
+import { isAdmin, landingPath } from "./admin";
 
 const original = process.env.ADMIN_FSMEET_SUBS;
 
@@ -34,5 +34,25 @@ describe("isAdmin", () => {
   it("falls back to fsmeet when the env is blank", () => {
     process.env.ADMIN_FSMEET_SUBS = "  ";
     assert.equal(isAdmin({ fsmeetSub: "fsmeet" }), true);
+  });
+});
+
+describe("landingPath", () => {
+  it("sends admins to /admin", () => {
+    delete process.env.ADMIN_FSMEET_SUBS;
+    assert.equal(landingPath({ fsmeetSub: "fsmeet" }), "/admin");
+    assert.equal(landingPath({ fsmeetSub: "FSMEET" }), "/admin");
+  });
+
+  it("sends everyone else to the diary", () => {
+    delete process.env.ADMIN_FSMEET_SUBS;
+    assert.equal(landingPath({ fsmeetSub: "nilsfs7" }), "/");
+    assert.equal(landingPath(null), "/");
+  });
+
+  it("follows ADMIN_FSMEET_SUBS", () => {
+    process.env.ADMIN_FSMEET_SUBS = "admin,fsmeet";
+    assert.equal(landingPath({ fsmeetSub: "admin" }), "/admin");
+    assert.equal(landingPath({ fsmeetSub: "fsmeet" }), "/admin");
   });
 });

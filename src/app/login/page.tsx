@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { landingPath } from "@/lib/admin";
 import { COOKIE, openSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ const ERRORS: Record<string, string> = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const jar = await cookies();
   const session = await openSession(jar.get(COOKIE)?.value);
-  if (session) redirect("/");
+  if (session) redirect(landingPath(session));
   const { error } = await searchParams;
   const message = error ? ERRORS[error] ?? "Sign-in failed. Try again." : null;
 

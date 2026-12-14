@@ -1,4 +1,5 @@
 import type { RowDataPacket } from "mysql2";
+import { adminSubs } from "@/lib/admin";
 import { ensureSchema, getPool } from "@/lib/db";
 
 export const LAST_SEEN_THROTTLE_MINUTES = 5;
@@ -57,6 +58,16 @@ const FROM = `
     GROUP BY user_id
   ) s ON s.user_id = u.id`;
 
+/** Admins (ADMIN_FSMEET_SUBS) are administrative accounts and are left out of the statistics. */
+function excludeAdmins(): { where: string; params: string[] } {
+  const admins = adminSubs();
+  if (admins.length === 0) return { where: "", params: [] };
+  return {
+    where: `WHERE LOWER(u.fsmeet_sub) NOT IN (${admins.map(() => "?").join(", ")})`,
+    params: admins,
+  };
+}
+
 function toIso(value: unknown): string | null {
   if (value == null) return null;
   if (value instanceof Date) return value.toISOString();
@@ -83,18 +94,23 @@ type UserRow = RowDataPacket & {
 export async function readUsageStats(): Promise<UsageStats> {
   await ensureSchema();
   const db = getPool();
+  const excluded = excludeAdmins();
   const [totals] = await db.query<TotalsRow[]>(
     `SELECT
        COUNT(*) AS users,
        SUM(${LAST_ACTIVITY} >= UTC_TIMESTAMP(3) - INTERVAL 7 DAY) AS active_7d,
        SUM(${LAST_ACTIVITY} >= UTC_TIMESTAMP(3) - INTERVAL 30 DAY) AS active_30d,
        SUM(${LAST_ACTIVITY} >= UTC_TIMESTAMP(3) - INTERVAL 12 MONTH) AS active_12m
-     ${FROM}`,
+     ${FROM}
+     ${excluded.where}`,
+    excluded.params,
   );
   const [rows] = await db.query<UserRow[]>(
     `SELECT u.fsmeet_sub, u.display_name, u.created_at, ${LAST_ACTIVITY} AS last_activity_at
      ${FROM}
+     ${excluded.where}
      ORDER BY last_activity_at IS NULL, last_activity_at DESC, u.created_at DESC`,
+    excluded.params,
   );
   const row = totals[0];
   return {

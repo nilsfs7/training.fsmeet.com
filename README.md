@@ -28,4 +28,6 @@ Sign-in uses `FSMEET_API_URL` from the environment. Locally that is `.env`. Imag
 
 Only admins can open it. An admin is a signed-in user whose FSMeet username (`sub` from userinfo) matches one of the comma-separated names in `ADMIN_FSMEET_SUBS`. The default is `fsmeet`. The display name is never used. Other signed-in users get a 404.
 
+Admins are administrative accounts and never log training. After sign-in, and whenever they open a diary page or `/login`, they are redirected to `/admin`. `/admin` has its own layout without the diary navigation and a visible `Abmelden` button that signs out through `POST /api/auth/logout` and ends on `/login`. Admins are not counted in the statistics, do not appear in the user list, and their visits are not recorded in `last_seen_at`.
+
 Last activity is the latest of `users.last_seen_at` and the user's newest session `created_at` or `updated_at`. `last_seen_at` is updated on signed-in page loads and on calls to `/api/sessions` and `/api/settings`, at most once every 5 minutes per user.

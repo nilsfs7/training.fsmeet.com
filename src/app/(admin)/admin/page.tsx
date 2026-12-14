@@ -1,7 +1,3 @@
-import { cookies } from "next/headers";
-import { notFound, redirect } from "next/navigation";
-import { isAdmin } from "@/lib/admin";
-import { COOKIE, openSession } from "@/lib/session";
 import { readUsageStats, type UsageStats } from "@/lib/usage";
 
 export const dynamic = "force-dynamic";
@@ -22,11 +18,6 @@ function formatDateTime(iso: string | null): string {
 }
 
 export default async function AdminUsagePage() {
-  const jar = await cookies();
-  const session = await openSession(jar.get(COOKIE)?.value);
-  if (!session) redirect("/login");
-  if (!isAdmin(session)) notFound();
-
   let stats: UsageStats | null = null;
   try {
     stats = await readUsageStats();
@@ -94,6 +85,11 @@ export default async function AdminUsagePage() {
       ) : (
         <p className="error">Die Datenbank ist gerade nicht erreichbar.</p>
       )}
+      <form action="/api/auth/logout" method="post" className="admin-logout">
+        <button className="button" type="submit">
+          Abmelden
+        </button>
+      </form>
     </>
   );
 }

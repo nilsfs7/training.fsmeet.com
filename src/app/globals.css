@@ -711,3 +711,7 @@ input {
 
 .usage-user-meta dt { color: var(--muted); }
 .usage-user-meta dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+.admin-frame { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+
+.admin-logout { margin-top: 2rem; }

@@ -5,7 +5,6 @@ import { ResetTraining } from "@/components/reset-training";
 import { DurationSetting } from "@/components/duration-setting";
 import { HomeDaysSetting } from "@/components/home-days-setting";
 import { FeelingSetting } from "@/components/feeling-setting";
-import { isAdmin } from "@/lib/admin";
 import { COOKIE, openSession } from "@/lib/session";
 
 export default async function ProfilePage() {
@@ -26,11 +25,6 @@ export default async function ProfilePage() {
       <HomeDaysSetting />
       <CategorySetting />
       <ResetTraining />
-      {isAdmin(session) ? (
-        <a className="button quiet" href="/admin">
-          Nutzungsstatistiken
-        </a>
-      ) : null}
       <form action="/api/auth/logout" method="post">
         <button className="button quiet" type="submit">
           Sign out
