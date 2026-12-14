@@ -137,6 +137,18 @@ Registered OAuth client:
 | Staging | `https://api.dev.fsmeet.dffb.org/v1` | `https://api.dev.fsmeet.dffb.org/api/#/OAuth` | `decided` |
 | Production | `https://api.fsmeet.dffb.org/v1` | `https://api.fsmeet.dffb.org/api/#/OAuth` | `decided` |
 
+## Admin
+
+Usage statistics for the app owner.
+
+| ID | Requirement | Priority | Status | Note |
+| --- | --- | --- | --- | --- |
+| ADM-01 | The FSMeet user `fsmeet` can see usage statistics of the app | `should` | `decided` | Page `/admin` and `GET /api/admin/usage`. Checked on the server by the FSMeet username (`users.fsmeet_sub`, session `fsmeetSub`), never by the display name. Admins come from the comma-separated env `ADMIN_FSMEET_SUBS`, default `fsmeet`. Other signed-in users get 404. A link on Profile / Settings is shown only to admins |
+| ADM-02 | Usage statistics show total users and users active in the last 7 days, 30 days, and 12 months | `should` | `decided` | Total users is the count of `users`. A user is active in a period when their last activity falls in it |
+| ADM-03 | Usage statistics list the users who use or have used the app | `should` | `decided` | Per user: FSMeet username, display name, signup (`users.created_at`), last activity. Sorted by last activity, newest first |
+| ADM-04 | Last activity is the latest of the user's last app visit and their newest training entry | `should` | `decided` | Latest of `users.last_seen_at` and the user's newest session `created_at` or `updated_at`, so training logged before `last_seen_at` existed still counts |
+| ADM-05 | The app records when a signed-in user was last seen | `should` | `decided` | `users.last_seen_at`, updated on signed-in page loads and on `/api/sessions` and `/api/settings`, at most once every 5 minutes per user. A failed update never breaks the request. No IP addresses or device data |
+
 ## Categories
 
 These five categories are the default training taxonomy for the dashboard and for session entry.

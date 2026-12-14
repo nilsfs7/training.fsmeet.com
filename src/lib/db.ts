@@ -79,4 +79,5 @@ async function migrate(): Promise<void> {
   await db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS duration_unit VARCHAR(16) NOT NULL DEFAULT 'hours'");
   await db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS categories TEXT NULL");
   await db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS home_days SMALLINT NOT NULL DEFAULT 7");
+  await db.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at DATETIME(3) NULL");
 }

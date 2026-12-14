@@ -4,6 +4,7 @@ import { FeelingInputProvider } from "@/components/feeling-input";
 import { Shell } from "@/components/shell";
 import { readAccountSettings } from "@/lib/account";
 import { COOKIE, openSession } from "@/lib/session";
+import { touchLastSeen } from "@/lib/usage";
 import { defaultCategories, type DurationUnit, type FeelingInput, type UserCategory } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ export default async function DiaryLayout({ children }: { children: React.ReactN
   const jar = await cookies();
   const session = await openSession(jar.get(COOKIE)?.value);
   if (!session) redirect("/login");
+  await touchLastSeen(session.uid);
   let feelingInput: FeelingInput = "emoji";
   let durationUnit: DurationUnit = "hours";
   let categories: UserCategory[] = defaultCategories();

@@ -21,3 +21,11 @@ npm run dev
 Open `http://localhost:3005`. Adminer is on port `6080`. From the host, MariaDB is `127.0.0.1:3309`. Inside Compose it is `mysql:3306`.
 
 Sign-in uses `FSMEET_API_URL` from the environment. Locally that is `.env`. Images get it from CI: staging on `dev`, `https://api.fsmeet.dffb.org/v1` on `main`. The production site is `https://training.fsmeet.com`.
+
+## Usage statistics (admin)
+
+`/admin` shows usage statistics: total users, users active in the last 7 days, 30 days, and 12 months, and a list of users with username, display name, signup, and last activity. `GET /api/admin/usage` returns the same data as JSON.
+
+Only admins can open it. An admin is a signed-in user whose FSMeet username (`sub` from userinfo) matches one of the comma-separated names in `ADMIN_FSMEET_SUBS`. The default is `fsmeet`. The display name is never used. Other signed-in users get a 404.
+
+Last activity is the latest of `users.last_seen_at` and the user's newest session `created_at` or `updated_at`. `last_seen_at` is updated on signed-in page loads and on calls to `/api/sessions` and `/api/settings`, at most once every 5 minutes per user.
