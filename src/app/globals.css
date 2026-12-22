@@ -640,11 +640,10 @@ input {
   /* 100vh is the large viewport. On iPhone that sits below the visible screen, so the button needs a scroll. */
   min-height: 100vh;
   min-height: 100svh;
-  height: 100svh;
-  display: grid;
-  align-content: end;
-  overflow: auto;
-  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(1.25rem + env(safe-area-inset-top)) 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
 }
 
 .login h1 { font-size: 3rem; line-height: 0.95; max-width: 10ch; }
